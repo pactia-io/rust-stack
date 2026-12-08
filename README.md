@@ -1,75 +1,40 @@
-# pactia-io
+# @pactia/rust-stack
 
-Published **stack**, **protocol**, **surface**, and **vertical** packages for Pactia.
+Stack package for Pactia: the Rust / Actix / Node backend profile.
 
-Domain-neutral intent lives in [pactia-lang/kernel](https://github.com/pactia-lang/kernel). This repo answers **how** — platform law, wire formats, UI stacks, and domain patterns.
+```pactia
+import @pactia/kernel;
+import @pactia/rust-stack;
 
-Publish target: **`github.com/pactia-lang/pactia-io`** (git remote + semver tags, Go-style).  
-Consume with: `import @pactia/<name>;` in `product.pactia` / package `index.pactia`.
+product Fleet {
+  #rust-stack
 
----
+  module fleet {
+    service FleetService {
+      #list
+      #owner
+      @api list_vehicles {
+        > Newest first.
+      }
+    }
+  }
+}
+```
 
-## Role in the stack
+Install with `pactia add @pactia/rust-stack`. Requires `@pactia/kernel` 1.2 or later, which defines `@stack`.
 
-| Layer | Examples in this repo | Owns |
+## Exports
+
+| Symbol | Scope | What it says |
 | --- | --- | --- |
-| **Stack** | `@pactia/rust-anb` | Language, framework, CI, deploy defaults |
-| **Protocol** | `@pactia/protocol-rest` | Wire validation — REST method/path, gRPC, GraphQL |
-| **Surface** | `@pactia/html-css-js` | UI / static-site stack registration |
-| **Vertical** | (future) | Domain entities and patterns — payments, catalog, compliance |
+| `#rust-stack` | product | Rust on actix-web and tokio, sqlx + PostgreSQL, redis, kafka, platform error envelope, cursor pagination, allowed and denied crates. Fills `@stack`. |
+| `#list` | service | Cursor-paginated list, newest first, default page size 20, max 100. |
+| `#paginated` | service | Overrides the page size (`page_size`, default 20). |
+| `#owner` | service | Rows are filtered to the authenticated caller; admins see all. |
+| `#buyer` | service | Only the buyer in a transaction may call this operation. |
+| `#create` | service | Insert with validated body; returns the created resource. |
+| `#database` | service | sqlx + PostgreSQL backed service with committed migrations. |
 
-Kernel tags describe *what*. Packages here supply implementations and wire rules.
+## Versions
 
----
-
-## Repository layout
-
-```text
-pactia-io/
-  README.md
-  rust-anb/           # @pactia/rust-anb — backend stack macro + service helpers
-    pactia.toml
-    index.pactia
-  protocol-rest/      # @pactia/protocol-rest — REST wire JSON Schema
-    pactia.toml
-    schemas/
-  html-css-js/        # @pactia/html-css-js — static / progressive surface stack
-    pactia.toml
-    index.pactia
-```
-
-Each package is **`pactia.toml` + `index.pactia`** (and optional schemas or assets). No generated JSON manifest.
-
----
-
-## Packages
-
-| Package | Version | Kind | Import |
-| --- | --- | --- | --- |
-| `@pactia/rust-anb` | 1.0.0 | stack | `#rust_anb`, `#list`, `#paginated`, `#detail` |
-| `@pactia/protocol-rest` | 1.0.0 | protocol | validates `@api` `method` / `path` when imported |
-| `@pactia/html-css-js` | 1.0.0 | surface | `#html_css_js` on product block |
-
-Depends on `@pactia/kernel` from the kernel repo (not vendored here).
-
----
-
-## Development
-
-```bash
-# validate a package parses (from pactiac checkout)
-cd ../pactiac && node --import tsx -e "
-  import { readFileSync } from 'fs';
-  import { parseSyntaxTree } from './src/passes/parse/recursive-descent-parser.js';
-  parseSyntaxTree({ source: readFileSync('../pactia-io/rust-anb/index.pactia', 'utf8'), entryFile: 'index.pactia' });
-  console.log('ok');
-"
-```
-
-Products pin versions in `pactia.toml` / `pactia.lock` and vendor under `.pactia/packages/` for offline builds.
-
----
-
-## License
-
-MIT — see LICENSE when added.
+Semver tags on this repository (`v1.0.0`, …). Published tags are never moved.
